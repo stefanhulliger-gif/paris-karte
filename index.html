@@ -1,0 +1,154 @@
+<!doctype html><html lang="de-CH"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0f1a2e">
+<link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json"><title>Paris 3D</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+html,body{height:100%;overflow:hidden;background:#0f1a2e;color:#f6ecd4}
+#v{position:fixed;inset:0;touch-action:none;overflow:hidden}
+#w{position:absolute;left:0;top:0;width:1949px;height:2576px;transform-origin:0 0}
+#w img{width:100%;height:100%;display:block;pointer-events:none}
+.pin[hidden],.pin.b{display:none}
+.pin{position:absolute;width:32px;height:32px;margin:-16px 0 0 -16px;border:0;border-radius:50%;padding:0;background:none;transform-origin:50% 50%}
+.pin::after{content:'';position:absolute;left:12px;top:12px;width:8px;height:8px;border-radius:50%;background:#fff6dc;box-shadow:0 0 0 1.5px #14213dcc,0 0 7px 3px #ffd27a99}
+.pin span{position:absolute;left:50%;top:23px;translate:-50% 0;font-size:11px;color:#fff6dc;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap;display:none;pointer-events:none}
+#w.z .pin span,.pin.sel span{display:block}
+.pin.sel::after{left:9px;top:9px;width:14px;height:14px;background:#ffd27a}
+#me{position:absolute;z-index:3;pointer-events:none;width:20px;height:20px;margin:-10px;border-radius:50%;background:#2b8cff;border:3px solid #fff;box-shadow:0 0 0 10px #2b8cff44;display:none}
+#top{position:fixed;top:env(safe-area-inset-top);left:0;right:0;display:flex;gap:6px;overflow-x:auto;padding:8px}
+button,.btn{background:#14213deb;color:#f6ecd4;border:1px solid #c9a760;border-radius:20px;padding:9px 14px;font-size:14px;white-space:nowrap;text-decoration:none;display:inline-block}
+button.on{background:#c9a760;color:#14213d}
+#tools{position:fixed;left:6px;right:6px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:6px;justify-content:center}#tools button{padding:9px 11px}
+#msg{position:fixed;left:10px;right:10px;top:64px;background:#14213d;border:1px solid #c9a760;border-radius:12px;padding:10px;font-size:14px;display:none}
+#card{position:fixed;left:0;right:0;bottom:0;max-height:56%;overflow:auto;background:#14213df7;border-top:2px solid #c9a760;border-radius:18px 18px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));display:none;z-index:5}
+#card h2{font-size:21px;margin:0 40px 8px 0}#card img{width:100%;height:170px;object-fit:cover;border-radius:12px;margin-bottom:8px}
+#card dt{font-size:12px;color:#c9a760;margin-top:9px;text-transform:uppercase}#card dd{font-size:15px;line-height:1.35}
+#card .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#x{position:absolute;right:12px;top:10px}
+#dim{position:absolute;inset:0;background:#050b18;opacity:0;transition:opacity .35s;pointer-events:none}
+#w.f #dim{opacity:.55}
+.obj{position:absolute;border:0;padding:0;background:none;border-radius:0;transform-origin:50% 90%;transition:transform .55s cubic-bezier(.2,1.5,.4,1),filter .3s}
+.obj img{width:100%!important;height:100%!important;pointer-events:none}
+.obj.big{z-index:4;filter:drop-shadow(0 0 4px #ffd98a) drop-shadow(0 0 10px #ffd98a) brightness(1.2)}
+#pop{position:absolute;z-index:4;width:200px;height:150px;margin:-175px 0 0 -100px;border:3px solid #e8c97a;border-radius:14px;background:#14213d no-repeat center/cover;box-shadow:0 10px 24px #000a;transform-origin:50% 117%;transform:scale(0);transition:transform .45s cubic-bezier(.2,1.5,.4,1);pointer-events:none}
+#hero{position:fixed;z-index:6;display:none;margin:0;border:3px solid #e8c97a;border-radius:16px;overflow:hidden;background:#14213d;box-shadow:0 0 0 1px #6b5423,0 0 28px 4px #ffd27a66,0 18px 34px #000c;transform-origin:50% 50%}
+#hero img{width:100%;height:100%;object-fit:cover;display:block}
+#hero figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 8px;text-align:center;font-family:Georgia,serif;font-size:17px;letter-spacing:1px;text-transform:uppercase;color:#f3d99b;background:linear-gradient(transparent,#0b1326ee)}
+#hero.full{left:3vw!important;top:8vh!important;width:94vw!important;height:84vh!important}
+.pin.u::after{background:#2ff0dc;box-shadow:0 0 0 1.5px #04343a,0 0 8px 3px #2ff0dc99}
+#walk{position:absolute;left:0;top:0;width:1949px;height:2576px;pointer-events:none;z-index:2}
+#list{position:fixed;inset:0;z-index:7;background:#0f1a2efa;overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 14px 30px;display:none}
+#list h3{color:#c9a760;font-size:15px;margin:16px 0 4px}#list button{display:block;width:100%;text-align:left;white-space:normal;margin:5px 0;border-radius:12px}
+small{opacity:.7;display:block;margin-top:12px;font-size:12px}
+#tools{gap:5px!important;max-width:100vw}#tools button{padding-left:9px!important;padding-right:9px!important;font-size:13px!important;white-space:nowrap}
+.pin.mt::after{content:'M';left:8px;top:8px;width:16px;height:16px;line-height:14px;text-align:center;font:bold 10px/14px system-ui,sans-serif;color:#fff;background:#1463c9;border:1px solid #fff;box-shadow:0 0 3px #000a}.pin.mt.sel::after{left:5px;top:5px;width:22px;height:22px;font-size:14px;line-height:20px;background:#0b4aa0}.pin.mt span{top:26px}
+#sb{position:fixed;left:8px;right:8px;top:calc(60px + env(safe-area-inset-top));text-align:left;opacity:.93}#msg{top:112px}#q{width:100%;margin:10px 0;padding:12px 14px;font-size:16px;border-radius:12px;border:1px solid #c9a760;background:#14213d;color:#f6ecd4;outline:none}
+</style></head><body>
+<div id="v"><div id="w"><img src="paris.jpg?v=2" alt="Paris"><div id="dim"></div><svg id="walk" viewBox="0 0 1949 2576"></svg><div id="pop"></div><div id="me"></div></div></div>
+<div id="top"></div><button id="sb">🔍 Ort oder Metro suchen …</button><div id="msg"></div>
+<div id="tools"><button id="infob">ℹ️ Infos</button><button id="listb">☰ Liste</button><button id="walkb">🚶 Wege</button><button id="hotel">🏨 Hotel</button><button id="loc">📍 Ich</button></div>
+<div id="list"></div><div id="card"></div><figure id="hero"><img alt=""><figcaption></figcaption></figure>
+<script>
+const $=q=>document.querySelector(q),v=$('#v'),w=$('#w'),card=$('#card');let D,s=1,tx=0,ty=0,pins=[],pos=null,follow=false,watch=null,mp=[],MD=[];
+const W=1949,H=2576;
+const HERO={'Eiffelturm':'eiffel','Arc de Triomphe':'arc','Louvre':'louvre','Notre-Dame':'notredame','Sacré-Cœur':'sacre','Panthéon':'pantheon','Place de la Concorde':'concorde','Jardin du Luxembourg':'luxembourg'};
+function hero(p,sx,sy){const h=$('#hero'),hh=Math.min(innerHeight*.44-66,(innerWidth*.8)*1.34),ww=hh*.75,l=(innerWidth-ww)/2,t=58;
+h.querySelector('img').src='h-'+HERO[p.n]+'.jpg';h.querySelector('img').alt=p.n;h.querySelector('figcaption').textContent=p.n;h.classList.remove('full');
+h.style.cssText='display:block;left:'+l+'px;top:'+t+'px;width:'+ww+'px;height:'+hh+'px';
+h.animate([{transform:'translate('+(sx-l-ww/2)+'px,'+(sy-t-hh/2)+'px) scale(.08)',opacity:.2},{transform:'none',opacity:1}],{duration:600,delay:350,fill:'backwards',easing:'cubic-bezier(.2,1.3,.4,1)'})}
+$('#hero').onclick=()=>$('#hero').classList.toggle('full');
+function apply(){const min=Math.max(innerWidth/W,innerHeight/H);s=Math.min(3,Math.max(min,s));
+tx=Math.min(0,Math.max(innerWidth-W*s,tx));ty=Math.min(0,Math.max(innerHeight-H*s-(card.style.display=='block'?innerHeight*.5:0),ty));
+w.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;for(const e of pins)e.style.scale=1/s;for(const e of mp)e.style.scale=1/s;$('#me').style.scale=1/s;w.classList.toggle('z',s>1.1)}
+let anim=0;
+function fly(x,y,ns,fy){cancelAnimationFrame(anim);const x0=(innerWidth/2-tx)/s,y0=(innerHeight*fy-ty)/s,s0=s,t0=performance.now();
+const step=t=>{const k=Math.min(1,(t-t0)/500),q=1-(1-k)**3;s=s0+(ns-s0)*q;tx=innerWidth/2-(x0+(x-x0)*q)*s;ty=innerHeight*fy-(y0+(y-y0)*q)*s;apply();if(k<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+function reset(){$('#hero').style.display='none';w.classList.remove('f');$('#pop').style.transform='scale(0)';document.querySelectorAll('.obj').forEach(o=>{o.classList.remove('big');o.style.transform=''});pins.forEach(e=>{e.classList.remove('sel');e.style.visibility=''})}
+function center(x,y,fy=.5){tx=innerWidth/2-x*s;ty=innerHeight*fy-y*s;apply()}
+const P=new Map();let last=null,moved=0;
+v.onpointerdown=e=>{cancelAnimationFrame(anim);P.set(e.pointerId,e);moved=P.size>1?99:0};
+v.onpointermove=e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId);const a=[...P.values()];P.set(e.pointerId,e);const b=[...P.values()];
+const m=l=>[l.reduce((q,p)=>q+p.clientX,0)/l.length,l.reduce((q,p)=>q+p.clientY,0)/l.length],d=l=>Math.hypot(l[0].clientX-l[1].clientX,l[0].clientY-l[1].clientY);
+const A=m(a),B=m(b);moved+=Math.abs(e.clientX-o.clientX)+Math.abs(e.clientY-o.clientY);if(follow&&moved>8)setFollow(false);tx+=B[0]-A[0];ty+=B[1]-A[1];
+if(b.length>1){const min=Math.max(innerWidth/W,innerHeight/H),n=Math.min(3,Math.max(min,s*d(b)/d(a))),k=n/s;tx=B[0]-(B[0]-tx)*k;ty=B[1]-(B[1]-ty)*k;s=n}apply()};
+const up=e=>P.delete(e.pointerId);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+v.onwheel=e=>{const k=e.deltaY<0?1.15:.87,n=s*k;tx=e.clientX-(e.clientX-tx)*k;ty=e.clientY-(e.clientY-ty)*k;s=n;apply()};
+const km=(a,b,c,d)=>{const r=Math.PI/180;return 12742*Math.asin(Math.sqrt(Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2))};
+/* Standort -> Bildpunkt: gewichtete lokale Abbildung aus den 40 Orten und Ankern */
+function toPx(la,lo){const R=D.a.map(a=>a).concat(D.p.filter(p=>!p.z).map(p=>[p.lat,p.lon,p.x,p.y]));
+const n=R.map(r=>[km(la,lo,r[0],r[1]),r]).sort((a,b)=>a[0]-b[0]).slice(0,4);if(n[0][0]<.02)return[n[0][1][2],n[0][1][3]];
+let S=0,x=0,y=0;for(const[d,r]of n){const g=1/(d*d);S+=g;x+=g*r[2];y+=g*r[3]}return[x/S,y/S]}
+function msg(t){const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.display='none',5000)}
+function setFollow(f){follow=f;const b=$('#loc');b.textContent=f?'📍 Folgt':'📍 Ich';b.style.background=f?'#c9a760':'';b.style.color=f?'#14213d':'';b.setAttribute('aria-pressed',f)}
+function onPos(g){pos=g.coords;const{latitude:a,longitude:o}=pos,me=$('#me');
+if(km(a,o,48.8606,2.3376)>7){me.style.display='none';if(follow){msg('Du bist ausserhalb der Karte ('+Math.round(km(a,o,48.8606,2.3376))+' km vom Louvre).');setFollow(false)}return}
+const[x,y]=toPx(a,o);me.style.left=x+'px';me.style.top=y+'px';me.style.display='block';if(follow&&card.style.display!=='block'){cancelAnimationFrame(anim);center(x,y)}}
+function locate(){setFollow(true);if(pos)onPos({coords:pos});if(watch===null)watch=navigator.geolocation.watchPosition(onPos,e=>{if(e.code!==1){msg('GPS kurz nicht verfügbar …');return}msg('Standort nicht verfügbar: bitte Berechtigung erlauben.');navigator.geolocation.clearWatch(watch);watch=null;setFollow(false)},{enableHighAccuracy:true})}
+$('#loc').onclick=()=>follow?setFollow(false):locate();
+const get=()=>{try{return JSON.parse(localStorage.getItem('hotel'))}catch(e){return null}};
+try{const m=location.hash.match(/^#hotel=(.+)/);if(m){localStorage.setItem('hoteladr',decodeURIComponent(m[1]));history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>msg('Hotel auf diesem Handy gespeichert.'),500)}}catch(e){}
+$('#hotel').onclick=()=>{let h=null;try{h=localStorage.getItem('hoteladr')}catch(e){}if(h){open('https://www.google.com/maps/dir/?api=1&travelmode=transit&destination='+encodeURIComponent(h));return}h=get();if(h){open('https://www.google.com/maps/dir/?api=1&travelmode=transit&destination='+h.join(','))}else if(pos){if(confirm('Aktuellen Standort als Hotel speichern?')){try{localStorage.setItem('hotel',JSON.stringify([pos.latitude,pos.longitude]));msg('Hotel gespeichert. Nächstes Tippen zeigt den Heimweg.')}catch(e){msg('Speichern nicht möglich.')}}}else{msg('Im Hotel zuerst «📍 Ich» tippen, dann «🏨 Hotel».');locate()}};
+function el(t,txt,cls){const e=document.createElement(t);if(txt)e.textContent=txt;if(cls)e.className=cls;return e}
+function station(m,b){reset();mp.forEach(e=>e.classList.toggle('sel',e==b));const[n,l,la,lo,x,y]=m,c=el('button','✕');c.id='x';c.onclick=()=>{card.style.display='none';b.classList.remove('sel');apply()};
+card.replaceChildren(c,el('h2','Ⓜ️ '+n),el('dd','Linien: '+l));
+const zu=/Argentine|Étoile/.test(n)?14:/Kléber|George V|Roosevelt|Concorde|Clemenceau/.test(n)?16:/^(Dupleix|Passy)$/.test(n)?21:0;if(zu)card.append(el('dd','Am 31.12. ab '+zu+' Uhr geschlossen.'));
+const row=el('div','','row'),a=el('a','Route (Google)','btn');a.target='_blank';a.href='https://www.google.com/maps/dir/?api=1&travelmode=walking&destination='+la+','+lo;row.append(a);card.append(row,el('small','Lage auf dem gemalten Bild ungefähr. Die Route führt zur richtigen Stelle.'));card.style.display='block';fly(x,y,Math.max(1.6,s),.35)}
+function show(p,i){reset();pins[i].classList.add('sel');card.replaceChildren();w.classList.add('f');
+let ns=Math.min(2.2,Math.max(1.3,s));if(p.o)ns=Math.min(ns,innerHeight*.3/(p.o[3]*1.6));const fy=.27,obj=document.querySelector('.obj[data-i="'+i+'"]'),pop=$('#pop');
+const x=el('button','✕');x.id='x';x.onclick=()=>{card.style.display='none';reset();apply()};card.append(x,el('h2',p.n));
+if(p.f){const im=el('img');im.alt=p.n;im.style.cssText='width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin:6px 0 2px';im.onerror=()=>{im.onerror=null;im.src=p.f[0].replace('/thumb/','/').replace(/\/500px-[^/]*$/,'')};im.onload=()=>{if(!obj&&pins[i].classList.contains('sel')){pop.style.backgroundImage='url("'+im.src+'")';pop.style.backgroundPosition='center';pop.style.backgroundSize='cover'}};im.src=p.f[0];const a=el('a',(p.f[2]?p.f[2]+' · ':'')+'Foto: '+p.f[3]+', Wikimedia Commons');a.href=p.f[1];a.target='_blank';a.style.cssText='color:#c9a760;font-size:12px;display:block';card.append(im,a)}
+else if(p.w&&!HERO[p.n]){const img=el('img');img.hidden=true;const cr=el('a','Foto: Wikipedia','btn');fetch('https://'+(p.w.startsWith('fr:')?'fr':'de')+'.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(p.w.replace(/^fr:/,''))).then(r=>r.json()).then(j=>{if(j.thumbnail){img.src=j.thumbnail.source.replace(/\/\d+px-/,'/500px-');img.onerror=()=>{img.onerror=null;img.src=j.thumbnail.source};img.alt=p.n;img.hidden=false;if(!obj&&pins[i].classList.contains('sel')){pop.style.backgroundImage='url("'+img.src+'")';pop.style.backgroundPosition='center';pop.style.backgroundSize='cover'}const a=el('a','Foto & mehr: Wikipedia');a.href=j.content_urls.mobile.page;a.target='_blank';a.style.cssText='color:#c9a760;font-size:12px';img.after(a)}}).catch(()=>{});card.append(img)}
+const dl=el('dl');for(const[k,t]of[[p.z?'Adresse':'Eingang',p.e],['Ticket',p.t],['Öffnung / Silvester & Neujahr',p.h],['Metro',p.m],['Geschichte',p.s],['Auf eurer Liste',(p.u||[]).join(' · ')],['Hinweis',p.off?'Liegt ausserhalb des Bildes, Punkt steht am Rand. Für den Weg «Route» nutzen.':'']])if(t)dl.append(el('dt',k),el('dd',t));card.append(dl);
+const row=el('div','','row'),link=(t,u)=>{const a=el('a',t,'btn');a.href=u;a.target='_blank';a.rel='noopener';row.append(a)},q=p.lat+','+p.lon,n=encodeURIComponent(p.q||p.n+', Paris');
+if(p.l)link(p.z||p.t.startsWith('Gratis')||p.c=='Café'?'Website':'Tickets & Verfügbarkeit',p.l);
+link('Route (Google)','https://www.google.com/maps/dir/?api=1&travelmode=walking&destination='+n);
+if(/iPhone|iPad|Macintosh/.test(navigator.userAgent))link('Route (Apple)','https://maps.apple.com/?daddr='+(p.q?n:q)+'&dirflg=w');
+if(p.z)link('📷 Fotos & Öffnungszeiten','https://www.google.com/maps/search/?api=1&query='+n);
+link('🍽 Restaurants nahe','https://www.google.com/maps/search/restaurants/@'+q+',17z');card.append(row);
+card.append(el('small',p.ok?'Stand 28.12.2026, Angaben ohne Gewähr. Verfügbarkeit siehe Anbieter.':p.z?'Aus eurer Liste. Zeiten aus Webquellen, Stand 28.12.2026, ohne Gewähr – vor dem Besuch prüfen.':'Angaben nicht nachgeprüft, bitte beim Anbieter kontrollieren.'));
+card.style.display='block';card.scrollTop=0;
+if(obj){const[ox,oy,ow,oh]=p.o;obj.classList.add('big');fly(ox+ow/2,oy+oh/2,ns,.25)}
+else{fly(p.x,p.y,ns,HERO[p.n]?.25:.43)}
+if(HERO[p.n])hero(p,innerWidth/2,innerHeight*.25);
+else{pop.style.left=p.x+'px';pop.style.top=p.y+'px';pop.style.backgroundImage='url(paris.jpg?v=2)';pop.style.backgroundSize='700%';pop.style.backgroundPosition=(p.x/W*100)+'% '+(p.y/2576*100)+'%';
+pop.style.transform='scale('+1/ns+')'}}
+fetch('data.json?v=19',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;d.p.forEach((p,i)=>{const b=el('button','', 'pin');b.append(el('span',p.n));b.style.left=p.x+'px';b.style.top=p.y+'px';b.dataset.c=p.c;if(p.u&&!p.wp)b.classList.add('u');b.setAttribute('aria-label',p.n);
+b.onclick=()=>{if(moved<10)show(p,i)};w.append(b);pins.push(b);
+if(p.o){const o=el('button','','obj'),m=el('img');m.src='o'+i+'.png';m.alt='';o.append(m);o.dataset.i=i;o.dataset.c=p.c;o.setAttribute('aria-label',p.n+' (Bauwerk)');const[x,y,a,h]=p.o;o.style.cssText='left:'+x+'px;top:'+y+'px;width:'+a+'px;height:'+h+'px';o.onclick=()=>{if(moved<10)show(p,i)};w.insertBefore(o,$('#me'));
+b.classList.add('b')}});
+const has=(p,c)=>c=='Alle'||(c=='🤍 Unsere'?!!p.u:p.c==c||(p.u||[]).includes(c));
+['Alle','Ⓜ️ Metro','🤍 Unsere',...new Set(d.p.flatMap(p=>[p.c,...(p.u||[])]))].forEach((c,i)=>{const b=el('button',c,i?'':'on');b.onclick=()=>{[...$('#top').children].forEach(e=>e.classList.toggle('on',e==b));card.style.display='none';reset();$('#walk').innerHTML='';pins.forEach((e,j)=>e.hidden=!has(d.p[j],c));mp.forEach(e=>{e.hidden=c!='Ⓜ️ Metro';e.classList.remove('sel')})};$('#top').append(b)});
+fetch('metro.json?v=2').then(r=>r.json()).then(M=>{MD=M;for(const m of M){const b=el('button','','pin mt');b.append(el('span',m[0]));b.style.left=m[4]+'px';b.style.top=m[5]+'px';b.hidden=true;b.setAttribute('aria-label','Metro '+m[0]);b.onclick=()=>{if(moved<10)station(m,b)};w.append(b);mp.push(b)}apply()});
+const L=$('#list'),head=t=>{const x=el('button','✕ Schliessen');x.onclick=()=>L.style.display='none';L.replaceChildren(x,el('h3',t))},item=(t,f)=>{const b=el('button',t);b.onclick=f;L.append(b)};
+$('#listb').onclick=()=>{card.style.display='none';reset();head(d.p.length+' Orte · türkis = eure');
+for(const c of new Set(d.p.map(p=>p.c).concat(d.p.flatMap(p=>p.u||[])))){L.append(el('h3',c));d.p.forEach((p,i)=>{if(p.c==c||(p.u||[]).includes(c))item((p.u&&!p.wp?'🔹 ':'')+p.n,()=>{L.style.display='none';pins.forEach(e=>e.hidden=false);show(p,i)})})}L.style.display='block';L.scrollTop=0};
+const norm=t=>t.toLowerCase().replace(/œ/g,'oe').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+$('#sb').onclick=()=>{card.style.display='none';reset();const x=el('button','✕ Schliessen'),q=el('input'),out=el('div');x.onclick=()=>L.style.display='none';q.id='q';q.type='search';q.placeholder='Name eintippen …';q.autocomplete='off';
+const all=()=>d.p.map((p,i)=>({n:p.n,k:norm(p.n+' '+p.c+' '+(p.u||[]).join(' ')),t:p.c,go:()=>{$('#top').children[0].click();show(p,i)}})).concat(mp.map((b,j)=>{const m=MD[j];return{n:'Ⓜ️ '+m[0],k:norm(m[0]+' metro'),t:m[1],go:()=>{$('#top').children[1].click();station(m,b)}}}));
+let hit=[];q.oninput=()=>{const v=norm(q.value);out.replaceChildren();hit=[];if(!v)return;const w=v.split(' ');
+const rank=e=>{const n=norm(e.n);return n.startsWith(v)?0:(' '+n).includes(' '+v)?1:n.includes(v)?2:3};
+hit=all().filter(e=>w.every(z=>e.k.includes(z))).sort((a,b)=>rank(a)-rank(b)).slice(0,30);
+for(const e of hit){const b=el('button',e.n);b.append(el('small',e.t));b.querySelector('small').style.marginTop='2px';b.onclick=()=>{L.style.display='none';q.blur();e.go()};out.append(b)}
+if(!hit.length)out.append(el('p','Nichts gefunden.'))};
+q.onkeydown=e=>{if(e.key=='Enter'&&hit.length){L.style.display='none';q.blur();hit[0].go()}};
+L.replaceChildren(x,q,out);L.style.display='block';L.scrollTop=0;q.focus()};
+$('#infob').onclick=()=>{card.style.display='none';reset();head('Gut zu wissen');
+for(const[t,x]of[['Notruf','112 (alles) · 15 Sanität · 17 Polizei · 18 Feuerwehr'],
+['Silvester: ÖV','Gratis vom 31.12. 17 Uhr bis 1.1. 12 Uhr (ohne Flughafenverbindungen). Nur ein Teil der Metrolinien fährt die ganze Nacht.'],
+['Silvester: Champs-Élysées','31.12.: Charles de Gaulle – Étoile und Argentine zu ab 14 Uhr, Kléber, George V, F. D. Roosevelt und Concorde ab 16 Uhr, Dupleix und Passy ab 21 Uhr. Früh anreisen und zu Fuss zurück rechnen.'],
+['1. Januar zu','Louvre, Sainte-Chapelle, Katakomben, Invalides, Versailles, Carnavalet'],
+['1. Januar offen','Musée d’Orsay, Grand Palais, Notre-Dame, Sacré-Cœur, Strassen, Brücken und Parks (Wetter)'],
+['Sonntag, 3. Januar','Erster Sonntag im Monat: Arc, Orsay, Orangerie, Rodin, Panthéon gratis (teils Reservation, Panthéon vorher prüfen)'],
+['Taschendiebe','Metro, Eiffelturm, Sacré-Cœur und Champs-Élysées: Handy und Portemonnaie vorne tragen. Keine Unterschriftenlisten, keine «geschenkten» Armbändchen.'],
+['Im Lokal','Mit «Bonjour» grüssen. Service ist im Preis inbegriffen. Gratis Wasser: «une carafe d’eau».'],
+['Strom und Stecker','Französische Steckdosen: Schweizer Zweipol-Stecker passen meist, dreipolige brauchen einen Adapter.']]){L.append(el('h3',t),el('p',x))}
+L.append(el('small','Stand 28.12.2026, ohne Gewähr.'));L.style.display='block';L.scrollTop=0};
+$('#walkb').onclick=()=>{card.style.display='none';reset();head('Spaziergänge');for(const[n,r]of Object.entries(d.w))item(n,()=>{L.style.display='none';walk(n,r)});L.style.display='block'};
+function walk(n,r){$('#walk').innerHTML='<polyline fill="none" stroke="#2ff0dc" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 16" points="'+r.s.map(x=>x[2]+','+x[3]).join(' ')+'"/>';
+const x=el('button','✕');x.id='x';x.onclick=()=>{card.style.display='none';$('#walk').innerHTML='';apply()};card.replaceChildren(x,el('h2',n));
+r.s.forEach((t,i)=>card.append(el('dd',(i+1)+'. '+t[1]+(r.i[i]?' – '+r.i[i]:''))));
+const a=el('a','Weg in Google Maps','btn'),e=encodeURIComponent;a.target='_blank';a.href='https://www.google.com/maps/dir/?api=1&travelmode=walking&origin='+e(r.s[0][0])+'&destination='+e(r.s.at(-1)[0])+'&waypoints='+r.s.slice(1,-1).map(t=>e(t[0])).join('%7C');
+const row=el('div','','row');row.append(a);card.append(row,el('small','Zeiten aus eurer Liste. Linie auf dem Bild ist nur ungefähr.'));card.style.display='block';
+const xs=r.s.map(t=>t[2]),ys=r.s.map(t=>t[3]),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;setFollow(false);s=Math.min(1,innerWidth*.85/(Math.max(...xs)-Math.min(...xs)+1),innerHeight*.3/(Math.max(...ys)-Math.min(...ys)+1));center(cx,cy,.25)}
+setFollow(false);s=innerHeight/1900;center(700,1330)});
+addEventListener('resize',apply);
+</script></body></html>
