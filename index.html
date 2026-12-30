@@ -111,7 +111,7 @@ else{fly(p.x,p.y,ns,HERO[p.n]?.25:.43)}
 if(HERO[p.n])hero(p,innerWidth/2,innerHeight*.25);
 else{pop.style.left=p.x+'px';pop.style.top=p.y+'px';pop.style.backgroundImage='url(paris.jpg?v=2)';pop.style.backgroundSize='700%';pop.style.backgroundPosition=(p.x/W*100)+'% '+(p.y/2576*100)+'%';
 pop.style.transform='scale('+1/ns+')'}}
-fetch('data.json?v=20',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;d.p.forEach((p,i)=>{const b=el('button','', 'pin');b.append(el('span',p.n));b.style.left=p.x+'px';b.style.top=p.y+'px';b.dataset.c=p.c;if(p.u&&!p.wp)b.classList.add('u');b.setAttribute('aria-label',p.n);
+fetch('data.json?v=21',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;d.p.forEach((p,i)=>{const b=el('button','', 'pin');b.append(el('span',p.n));b.style.left=p.x+'px';b.style.top=p.y+'px';b.dataset.c=p.c;if(p.u&&!p.wp)b.classList.add('u');b.setAttribute('aria-label',p.n);
 b.onclick=()=>{if(moved<10)show(p,i)};w.append(b);pins.push(b);
 if(p.o){const o=el('button','','obj'),m=el('img');m.src='o'+i+'.png';m.alt='';o.append(m);o.dataset.i=i;o.dataset.c=p.c;o.setAttribute('aria-label',p.n+' (Bauwerk)');const[x,y,a,h]=p.o;o.style.cssText='left:'+x+'px;top:'+y+'px;width:'+a+'px;height:'+h+'px';o.onclick=()=>{if(moved<10)show(p,i)};w.insertBefore(o,$('#me'));
 b.classList.add('b')}});
@@ -133,10 +133,10 @@ q.onkeydown=e=>{if(e.key=='Enter'&&hit.length){L.style.display='none';q.blur();h
 L.replaceChildren(x,q,out);L.style.display='block';L.scrollTop=0;q.focus()};
 $('#infob').onclick=()=>{card.style.display='none';reset();head('Gut zu wissen');
 for(const[t,x]of[['Notruf','112 (alles) · 15 Sanität · 17 Polizei · 18 Feuerwehr'],
-['Silvester: ÖV','Gratis vom 31.12. 17 Uhr bis 1.1. 12 Uhr (ohne Flughafenverbindungen). Nur ein Teil der Metrolinien fährt die ganze Nacht.'],
-['Silvester: Champs-Élysées','31.12.: Charles de Gaulle – Étoile und Argentine zu ab 14 Uhr, Kléber, George V, F. D. Roosevelt und Concorde ab 16 Uhr, Dupleix und Passy ab 21 Uhr. Früh anreisen und zu Fuss zurück rechnen.'],
-['1. Januar zu','Louvre, Sainte-Chapelle, Katakomben, Invalides, Versailles, Carnavalet'],
-['1. Januar offen','Musée d’Orsay, Grand Palais, Notre-Dame, Sacré-Cœur, Strassen, Brücken und Parks (Wetter)'],
+['Silvester: ÖV','Gratis vom 31.12. 17 Uhr bis 1.1. 12 Uhr (ohne Flughafenverbindungen). Nur ein Teil der Metrolinien fährt die ganze Nacht. RER B ist zwischen Antony und Le Guichet unterbrochen (Stand 30.12.). Am 3.1. ab 22 Uhr fährt die Metro 12 nicht.'],
+['Silvester: Champs-Élysées','31.12.: Charles de Gaulle – Étoile und Argentine zu ab 14 Uhr, Kléber, George V, F. D. Roosevelt, Clemenceau, Concorde, Tuileries, Saint-Philippe-du-Roule und Iéna ab 16 Uhr, Dupleix und Passy ab 21 Uhr. Früh anreisen und zu Fuss zurück rechnen.'],
+['1. Januar zu','Louvre, Sainte-Chapelle, Katakomben, Invalides, Versailles, Carnavalet, Panthéon, Rodin, Picasso, Opéra Garnier, Galeries Lafayette (31.12. nur 10–18 Uhr)'],
+['1. Januar offen','Musée d’Orsay, Orangerie, Arc de Triomphe, Grand Palais, Notre-Dame, Sacré-Cœur, Strassen, Brücken und Parks (Wetter)'],
 ['Sonntag, 3. Januar','Erster Sonntag im Monat: Arc, Orsay, Orangerie, Rodin, Panthéon gratis (teils Reservation, Panthéon vorher prüfen)'],
 ['Taschendiebe','Metro, Eiffelturm, Sacré-Cœur und Champs-Élysées: Handy und Portemonnaie vorne tragen. Keine Unterschriftenlisten, keine «geschenkten» Armbändchen.'],
 ['Im Lokal','Mit «Bonjour» grüssen. Service ist im Preis inbegriffen. Gratis Wasser: «une carafe d’eau».'],
