@@ -99,7 +99,7 @@ if(p.f){const im=el('img');im.alt=p.n;im.style.cssText='width:100%;max-height:22
 else if(p.w&&!HERO[p.n]){const img=el('img');img.hidden=true;const cr=el('a','Foto: Wikipedia','btn');fetch('https://'+(p.w.startsWith('fr:')?'fr':'de')+'.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(p.w.replace(/^fr:/,''))).then(r=>r.json()).then(j=>{if(j.thumbnail){img.src=j.thumbnail.source.replace(/\/\d+px-/,'/500px-');img.onerror=()=>{img.onerror=null;img.src=j.thumbnail.source};img.alt=p.n;img.hidden=false;if(!obj&&pins[i].classList.contains('sel')){pop.style.backgroundImage='url("'+img.src+'")';pop.style.backgroundPosition='center';pop.style.backgroundSize='cover'}const a=el('a','Foto & mehr: Wikipedia');a.href=j.content_urls.mobile.page;a.target='_blank';a.style.cssText='color:#c9a760;font-size:12px';img.after(a)}}).catch(()=>{});card.append(img)}
 const dl=el('dl');for(const[k,t]of[[p.z?'Adresse':'Eingang',p.e],['Ticket',p.t],['Öffnung / Silvester & Neujahr',p.h],['Metro',p.m],['Geschichte',p.s],['Auf eurer Liste',(p.u||[]).join(' · ')],['Hinweis',p.off?'Liegt ausserhalb des Bildes, Punkt steht am Rand. Für den Weg «Route» nutzen.':'']])if(t)dl.append(el('dt',k),el('dd',t));card.append(dl);
 const row=el('div','','row'),link=(t,u)=>{const a=el('a',t,'btn');a.href=u;a.target='_blank';a.rel='noopener';row.append(a)},q=p.lat+','+p.lon,n=encodeURIComponent(p.q||p.n+', Paris');
-if(p.l)link(p.z||p.t.startsWith('Gratis')||p.c=='Café'?'Website':'Tickets & Verfügbarkeit',p.l);
+if(p.l)link(p.z||p.t.startsWith('Gratis')||p.c=='☕ Café'?'Website':'Tickets & Verfügbarkeit',p.l);
 link('Route (Google)','https://www.google.com/maps/dir/?api=1&travelmode=walking&destination='+n);
 if(/iPhone|iPad|Macintosh/.test(navigator.userAgent))link('Route (Apple)','https://maps.apple.com/?daddr='+(p.q?n:q)+'&dirflg=w');
 if(p.z)link('📷 Fotos & Öffnungszeiten','https://www.google.com/maps/search/?api=1&query='+n);
@@ -111,12 +111,12 @@ else{fly(p.x,p.y,ns,HERO[p.n]?.25:.43)}
 if(HERO[p.n])hero(p,innerWidth/2,innerHeight*.25);
 else{pop.style.left=p.x+'px';pop.style.top=p.y+'px';pop.style.backgroundImage='url(paris.jpg?v=2)';pop.style.backgroundSize='700%';pop.style.backgroundPosition=(p.x/W*100)+'% '+(p.y/2576*100)+'%';
 pop.style.transform='scale('+1/ns+')'}}
-fetch('data.json?v=21',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;d.p.forEach((p,i)=>{const b=el('button','', 'pin');b.append(el('span',p.n));b.style.left=p.x+'px';b.style.top=p.y+'px';b.dataset.c=p.c;if(p.u&&!p.wp)b.classList.add('u');b.setAttribute('aria-label',p.n);
+fetch('data.json?v=22',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;d.p.forEach((p,i)=>{const b=el('button','', 'pin');b.append(el('span',p.n));b.style.left=p.x+'px';b.style.top=p.y+'px';b.dataset.c=p.c;if(p.u&&!p.wp)b.classList.add('u');b.setAttribute('aria-label',p.n);
 b.onclick=()=>{if(moved<10)show(p,i)};w.append(b);pins.push(b);
 if(p.o){const o=el('button','','obj'),m=el('img');m.src='o'+i+'.png';m.alt='';o.append(m);o.dataset.i=i;o.dataset.c=p.c;o.setAttribute('aria-label',p.n+' (Bauwerk)');const[x,y,a,h]=p.o;o.style.cssText='left:'+x+'px;top:'+y+'px;width:'+a+'px;height:'+h+'px';o.onclick=()=>{if(moved<10)show(p,i)};w.insertBefore(o,$('#me'));
 b.classList.add('b')}});
-const has=(p,c)=>c=='Alle'||(c=='🤍 Unsere'?!!p.u:p.c==c||(p.u||[]).includes(c));
-['Alle','Ⓜ️ Metro','🤍 Unsere',...new Set(d.p.flatMap(p=>[p.c,...(p.u||[])]))].forEach((c,i)=>{const b=el('button',c,i?'':'on');b.onclick=()=>{[...$('#top').children].forEach(e=>e.classList.toggle('on',e==b));card.style.display='none';reset();$('#walk').innerHTML='';pins.forEach((e,j)=>e.hidden=!has(d.p[j],c));mp.forEach(e=>{e.hidden=c!='Ⓜ️ Metro';e.classList.remove('sel')})};$('#top').append(b)});
+const has=(p,c)=>c=='🗺️ Alle'||(c=='💚 Unsere'?!!p.u:p.c==c||(p.u||[]).includes(c));
+['🗺️ Alle','Ⓜ️ Metro','💚 Unsere',...new Set(d.p.flatMap(p=>[p.c,...(p.u||[])]))].forEach((c,i)=>{const b=el('button',c,i?'':'on');b.onclick=()=>{[...$('#top').children].forEach(e=>e.classList.toggle('on',e==b));card.style.display='none';reset();$('#walk').innerHTML='';pins.forEach((e,j)=>e.hidden=!has(d.p[j],c));mp.forEach(e=>{e.hidden=c!='Ⓜ️ Metro';e.classList.remove('sel')})};$('#top').append(b)});
 fetch('metro.json?v=2').then(r=>r.json()).then(M=>{MD=M;for(const m of M){const b=el('button','','pin mt');b.append(el('span',m[0]));b.style.left=m[4]+'px';b.style.top=m[5]+'px';b.hidden=true;b.setAttribute('aria-label','Metro '+m[0]);b.onclick=()=>{if(moved<10)station(m,b)};w.append(b);mp.push(b)}apply()});
 const L=$('#list'),head=t=>{const x=el('button','✕ Schliessen');x.onclick=()=>L.style.display='none';L.replaceChildren(x,el('h3',t))},item=(t,f)=>{const b=el('button',t);b.onclick=f;L.append(b)};
 $('#listb').onclick=()=>{card.style.display='none';reset();head(d.p.length+' Orte · türkis = eure');
