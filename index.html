@@ -111,7 +111,7 @@ else{fly(p.x,p.y,ns,HERO[p.n]?.25:.43)}
 if(HERO[p.n])hero(p,innerWidth/2,innerHeight*.25);
 else{pop.style.left=p.x+'px';pop.style.top=p.y+'px';pop.style.backgroundImage='url(paris.jpg?v=2)';pop.style.backgroundSize='700%';pop.style.backgroundPosition=(p.x/W*100)+'% '+(p.y/2576*100)+'%';
 pop.style.transform='scale('+1/ns+')'}}
-fetch('data.json?v=19',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;d.p.forEach((p,i)=>{const b=el('button','', 'pin');b.append(el('span',p.n));b.style.left=p.x+'px';b.style.top=p.y+'px';b.dataset.c=p.c;if(p.u&&!p.wp)b.classList.add('u');b.setAttribute('aria-label',p.n);
+fetch('data.json?v=20',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;d.p.forEach((p,i)=>{const b=el('button','', 'pin');b.append(el('span',p.n));b.style.left=p.x+'px';b.style.top=p.y+'px';b.dataset.c=p.c;if(p.u&&!p.wp)b.classList.add('u');b.setAttribute('aria-label',p.n);
 b.onclick=()=>{if(moved<10)show(p,i)};w.append(b);pins.push(b);
 if(p.o){const o=el('button','','obj'),m=el('img');m.src='o'+i+'.png';m.alt='';o.append(m);o.dataset.i=i;o.dataset.c=p.c;o.setAttribute('aria-label',p.n+' (Bauwerk)');const[x,y,a,h]=p.o;o.style.cssText='left:'+x+'px;top:'+y+'px;width:'+a+'px;height:'+h+'px';o.onclick=()=>{if(moved<10)show(p,i)};w.insertBefore(o,$('#me'));
 b.classList.add('b')}});
