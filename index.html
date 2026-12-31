@@ -73,10 +73,17 @@ if(b.length>1){const min=Math.max(innerWidth/W,innerHeight/H),n=Math.min(3,Math.
 const up=e=>P.delete(e.pointerId);addEventListener('pointerup',up);addEventListener('pointercancel',up);
 v.onwheel=e=>{const k=e.deltaY<0?1.15:.87,n=s*k;tx=e.clientX-(e.clientX-tx)*k;ty=e.clientY-(e.clientY-ty)*k;s=n;apply()};
 const km=(a,b,c,d)=>{const r=Math.PI/180;return 12742*Math.asin(Math.sqrt(Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2))};
-/* Standort -> Bildpunkt: gewichtete lokale Abbildung aus den 40 Orten und Ankern */
-function toPx(la,lo){const R=D.a.map(a=>a).concat(D.p.filter(p=>!p.z).map(p=>[p.lat,p.lon,p.x,p.y]));
-const n=R.map(r=>[km(la,lo,r[0],r[1]),r]).sort((a,b)=>a[0]-b[0]).slice(0,4);if(n[0][0]<.02)return[n[0][1][2],n[0][1][3]];
-let S=0,x=0,y=0;for(const[d,r]of n){const g=1/(d*d);S+=g;x+=g*r[2];y+=g*r[3]}return[x/S,y/S]}
+/* Standort -> Bildpunkt: Thin-Plate-Spline durch alle Referenzpunkte (Anker und urspruengliche Orte) */
+let TPS=null;const kxy=(la,lo)=>[(lo-2.33)*73.2,(la-48.86)*111.2],phi=r=>r>0?r*r*Math.log(r):0;
+function fit(){const U=new Map();D.a.concat(D.p.filter(p=>!p.z).map(p=>[p.lat,p.lon,p.x,p.y])).forEach(r=>U.set(r[0].toFixed(4)+','+r[1].toFixed(4),r));
+const R=[...U.values()],P=R.map(r=>kxy(r[0],r[1])),n=R.length,N=n+3,M=Array.from({length:N},()=>Array(N+2).fill(0));
+for(let i=0;i<n;i++){for(let j=0;j<n;j++)M[i][j]=phi(Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1]));M[i][i]+=.5;const q=[1,P[i][0],P[i][1]];for(let k=0;k<3;k++){M[i][n+k]=q[k];M[n+k][i]=q[k]}M[i][N]=R[i][2];M[i][N+1]=R[i][3]}
+for(let c=0;c<N;c++){let m=c;for(let r=c+1;r<N;r++)if(Math.abs(M[r][c])>Math.abs(M[m][c]))m=r;[M[c],M[m]]=[M[m],M[c]];
+for(let r=0;r<N;r++){if(r===c)continue;const f=M[r][c]/M[c][c];if(f)for(let k=c;k<N+2;k++)M[r][k]-=f*M[c][k]}}
+TPS={P,n,w:M.map((r,i)=>[r[N]/r[i],r[N+1]/r[i]])}}
+function toPx(la,lo){if(!TPS)fit();const{P,n,w}=TPS,q=kxy(la,lo);let x=w[n][0]+w[n+1][0]*q[0]+w[n+2][0]*q[1],y=w[n][1]+w[n+1][1]*q[0]+w[n+2][1]*q[1];
+for(let i=0;i<n;i++){const v=phi(Math.hypot(q[0]-P[i][0],q[1]-P[i][1]));x+=w[i][0]*v;y+=w[i][1]*v}
+return[Math.min(Math.max(x,0),W),Math.min(Math.max(y,0),H)]}
 function msg(t){const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.display='none',5000)}
 function setFollow(f){follow=f;const b=$('#loc');b.textContent=f?'📍 Folgt':'📍 Ich';b.style.background=f?'#c9a760':'';b.style.color=f?'#14213d':'';b.setAttribute('aria-pressed',f)}
 function onPos(g){pos=g.coords;const{latitude:a,longitude:o}=pos,me=$('#me');
