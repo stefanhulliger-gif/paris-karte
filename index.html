@@ -75,9 +75,9 @@ v.onwheel=e=>{const k=e.deltaY<0?1.15:.87,n=s*k;tx=e.clientX-(e.clientX-tx)*k;ty
 const km=(a,b,c,d)=>{const r=Math.PI/180;return 12742*Math.asin(Math.sqrt(Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2))};
 /* Standort -> Bildpunkt: Thin-Plate-Spline durch alle Referenzpunkte (Anker und urspruengliche Orte) */
 let TPS=null;const kxy=(la,lo)=>[(lo-2.33)*73.2,(la-48.86)*111.2],phi=r=>r>0?r*r*Math.log(r):0;
-function fit(){const U=new Map();D.a.concat(D.p.filter(p=>!p.z).map(p=>[p.lat,p.lon,p.x,p.y])).forEach(r=>U.set(r[0].toFixed(4)+','+r[1].toFixed(4),r));
+function fit(){const U=new Map();D.a.concat(D.p.filter(p=>!p.off).map(p=>[p.lat,p.lon,p.x,p.y])).forEach(r=>U.set(r[0].toFixed(4)+','+r[1].toFixed(4),r));
 const R=[...U.values()],P=R.map(r=>kxy(r[0],r[1])),n=R.length,N=n+3,M=Array.from({length:N},()=>Array(N+2).fill(0));
-for(let i=0;i<n;i++){for(let j=0;j<n;j++)M[i][j]=phi(Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1]));M[i][i]+=.5;const q=[1,P[i][0],P[i][1]];for(let k=0;k<3;k++){M[i][n+k]=q[k];M[n+k][i]=q[k]}M[i][N]=R[i][2];M[i][N+1]=R[i][3]}
+for(let i=0;i<n;i++){for(let j=0;j<n;j++)M[i][j]=phi(Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1]));M[i][i]+=.05;const q=[1,P[i][0],P[i][1]];for(let k=0;k<3;k++){M[i][n+k]=q[k];M[n+k][i]=q[k]}M[i][N]=R[i][2];M[i][N+1]=R[i][3]}
 for(let c=0;c<N;c++){let m=c;for(let r=c+1;r<N;r++)if(Math.abs(M[r][c])>Math.abs(M[m][c]))m=r;[M[c],M[m]]=[M[m],M[c]];
 for(let r=0;r<N;r++){if(r===c)continue;const f=M[r][c]/M[c][c];if(f)for(let k=c;k<N+2;k++)M[r][k]-=f*M[c][k]}}
 TPS={P,n,w:M.map((r,i)=>[r[N]/r[i],r[N+1]/r[i]])}}
@@ -86,10 +86,13 @@ for(let i=0;i<n;i++){const v=phi(Math.hypot(q[0]-P[i][0],q[1]-P[i][1]));x+=w[i][
 return[Math.min(Math.max(x,0),W),Math.min(Math.max(y,0),H)]}
 function msg(t){const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.display='none',5000)}
 function setFollow(f){follow=f;const b=$('#loc');b.textContent=f?'📍 Folgt':'📍 Ich';b.style.background=f?'#c9a760':'';b.style.color=f?'#14213d':'';b.setAttribute('aria-pressed',f)}
+function where(a,o){let b=null;for(const p of D.p){const m=km(a,o,p.lat,p.lon)*1000;if(!b||m<b.m)b={m,p}}const acc=Math.round(pos.accuracy||0);
+msg('GPS ±'+acc+' m · am nächsten: '+b.p.n+' ('+Math.round(b.m)+' m)'+(acc>150?' · GPS ungenau: «Genauer Standort» erlauben':''))}
+let told=true;
 function onPos(g){pos=g.coords;const{latitude:a,longitude:o}=pos,me=$('#me');
 if(km(a,o,48.8606,2.3376)>7){me.style.display='none';if(follow){msg('Du bist ausserhalb der Karte ('+Math.round(km(a,o,48.8606,2.3376))+' km vom Louvre).');setFollow(false)}return}
-const[x,y]=toPx(a,o);me.style.left=x+'px';me.style.top=y+'px';me.style.display='block';if(follow&&card.style.display!=='block'){cancelAnimationFrame(anim);center(x,y)}}
-function locate(){setFollow(true);if(pos)onPos({coords:pos});if(watch===null)watch=navigator.geolocation.watchPosition(onPos,e=>{if(e.code!==1){msg('GPS kurz nicht verfügbar …');return}msg('Standort nicht verfügbar: bitte Berechtigung erlauben.');navigator.geolocation.clearWatch(watch);watch=null;setFollow(false)},{enableHighAccuracy:true})}
+const[x,y]=toPx(a,o);me.style.left=x+'px';me.style.top=y+'px';me.style.display='block';if(!told){told=true;where(a,o)}if(follow&&card.style.display!=='block'){cancelAnimationFrame(anim);center(x,y)}}
+function locate(){told=false;setFollow(true);if(pos)onPos({coords:pos});if(watch===null)watch=navigator.geolocation.watchPosition(onPos,e=>{if(e.code!==1){msg('GPS kurz nicht verfügbar …');return}msg('Standort nicht verfügbar: bitte Berechtigung erlauben.');navigator.geolocation.clearWatch(watch);watch=null;setFollow(false)},{enableHighAccuracy:true})}
 $('#loc').onclick=()=>follow?setFollow(false):locate();
 const get=()=>{try{return JSON.parse(localStorage.getItem('hotel'))}catch(e){return null}};
 try{const m=location.hash.match(/^#hotel=(.+)/);if(m){localStorage.setItem('hoteladr',decodeURIComponent(m[1]));history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>msg('Hotel auf diesem Handy gespeichert.'),500)}}catch(e){}
